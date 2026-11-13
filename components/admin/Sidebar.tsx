@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Tag, Package, ShoppingCart, Users,
   Image, Settings, LogOut, ChevronLeft, Upload, X,
-  BookOpen, Store, MessageSquare, Download,
+  BookOpen, Store, MessageSquare, Download, Archive,
 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/export", label: "Bulk Download", icon: Archive },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
   // { href: "/admin/coupons", label: "Coupons", icon: Ticket },

@@ -4,10 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+// Same pages as the header menu (in the same order), plus FAQs and the customer's orders
 const quickLinks = [
+  { label: "Home", href: "/" },
+  { label: "Products", href: "/products" },
   { label: "About Us", href: "/about" },
+  { label: "Franchises", href: "/franchises" },
   { label: "Contact Us", href: "/contact" },
   { label: "FAQs", href: "/faqs" },
+  { label: "My Orders", href: "/orders" },
 ];
 
 const policyLinks = [
@@ -187,23 +192,13 @@ export default function Footer() {
       {/* Divider */}
       <div className="border-t border-white/15" />
 
-      {/* Policy Links */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 md:py-4 flex flex-wrap justify-center gap-x-4 gap-y-1 md:gap-8">
-        {policyLinks.map((link) => (
-          <Link key={link.href} href={link.href} className="text-white/70 text-[11px] md:text-xs hover:text-white transition-colors">
-            {link.label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="border-t border-white/15" />
-
-      {/* Bottom bar — pb accounts for iOS home indicator safe area */}
+      {/* Bottom bar: copyright + policy links + payment logo on one line (stacks on small screens).
+          pb accounts for iOS home indicator safe area */}
       <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-2.5 md:pt-4 md:pb-4 flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-3"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-2.5 md:pt-4 md:pb-4 flex flex-col lg:flex-row items-center justify-between gap-2 lg:gap-6"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <p className="text-white/70 text-[11px] md:text-xs text-center md:text-left">
+        <p className="text-white/70 text-[11px] md:text-xs text-center lg:text-left">
           Copyright © {new Date().getFullYear()} Kiddos Foods | Crafted And Maintained By{" "}
           <a
             href="https://ikasleinnovations.com/"
@@ -215,6 +210,16 @@ export default function Footer() {
           </a>
         </p>
 
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6">
+        {/* Policy Links */}
+        <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:gap-x-6">
+          {policyLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="text-white/70 text-[11px] md:text-xs hover:text-white transition-colors whitespace-nowrap">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
         {/* Payment method */}
         <div className="flex items-center">
           <Image
@@ -224,6 +229,7 @@ export default function Footer() {
             height={40}
             className="rounded object-contain h-7 md:h-10 w-auto"
           />
+        </div>
         </div>
       </div>
     </footer>

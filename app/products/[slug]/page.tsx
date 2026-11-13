@@ -61,6 +61,12 @@ function Accordion({ title, children, defaultOpen = false }: { title: string; ch
   );
 }
 
+/** ₹ amount in Indian format: 1,250 or 1,250.50 (no long float tails like 319.99999) */
+const formatRupees = (n: number) => {
+  const rounded = Math.round(n * 100) / 100;
+  return rounded.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2, maximumFractionDigits: 2 });
+};
+
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -360,16 +366,24 @@ export default function ProductDetailPage() {
 
 
             {/* Price — hidden for recipe pages */}
+            {/* Totals follow the quantity selector below (e.g. 2 × ₹160 = ₹320) */}
             {!isRecipe && (
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-black text-zinc-800 dark:text-zinc-100">₹{displayPrice}</span>
-                {displayOriginalPrice && (
-                  <>
-                    <span className="text-base text-zinc-400 dark:text-zinc-500 line-through font-medium">₹{displayOriginalPrice}</span>
-                    <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                      ({displayDiscount}% off, save ₹{displayOriginalPrice - displayPrice})
-                    </span>
-                  </>
+              <div>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-3xl font-black text-zinc-800 dark:text-zinc-100 tabular-nums">₹{formatRupees(displayPrice * qty)}</span>
+                  {displayOriginalPrice && (
+                    <>
+                      <span className="text-base text-zinc-400 dark:text-zinc-500 line-through font-medium tabular-nums">₹{formatRupees(displayOriginalPrice * qty)}</span>
+                      <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                        ({displayDiscount}% off, save ₹{formatRupees((displayOriginalPrice - displayPrice) * qty)})
+                      </span>
+                    </>
+                  )}
+                </div>
+                {qty > 1 && (
+                  <p className="mt-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+                    ₹{formatRupees(displayPrice)} × {qty}
+                  </p>
                 )}
               </div>
             )}

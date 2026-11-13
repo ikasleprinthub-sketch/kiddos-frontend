@@ -9,12 +9,9 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
+    // No remotePatterns: next/image is only used for files in /public. Allowing every https host turned
+    // the image optimizer into an open proxy that anyone could use to fetch and resize any image.
+    // Product/banner images from the backend are rendered with plain <img> and are unaffected.
   },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
@@ -23,6 +20,11 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          // Other sites can't show our pages in a frame (clickjacking on login/checkout)
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
       ...["/admin/:path*", "/cart", "/checkout", "/orders", "/profile", "/settings", "/wishlist", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-otp"].map(

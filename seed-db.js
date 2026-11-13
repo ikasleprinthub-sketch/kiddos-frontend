@@ -1,8 +1,14 @@
 const { Client } = require('pg');
 const crypto = require('crypto');
 
+// Never hard-code database credentials here: this file is committed to git.
+// Usage: DATABASE_URL=postgresql://user:pass@localhost:5433/kiddos_db node seed-db.js
+if (!process.env.DATABASE_URL) {
+  console.error('Set DATABASE_URL before running this script.');
+  process.exit(1);
+}
 const client = new Client({
-  connectionString: 'postgresql://kiddos_user:kiddos_pass@localhost:5433/kiddos_db'
+  connectionString: process.env.DATABASE_URL
 });
 
 const CATEGORIES = [

@@ -99,7 +99,9 @@ export default function ProfilePage() {
     }
     setPwSaving(true);
     try {
-      await apiPut("/auth/me", { currentPassword, newPassword });
+      const data = await apiPut<{ token?: string }>("/auth/me", { currentPassword, newPassword });
+      // Changing the password signs out other devices; keep this one signed in with the new token
+      if (data.token) localStorage.setItem("token", data.token);
       setPwMsg({ type: "success", text: "Password changed successfully" });
       setCurrentPassword("");
       setNewPassword("");

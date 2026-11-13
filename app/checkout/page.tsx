@@ -68,7 +68,7 @@ const EMPTY_ADDRESS: ShippingAddress = {
 
 // Parse a response body without throwing, so a down/erroring backend gives a clear message
 // instead of "Unexpected end of JSON input".
-async function readJson(res: Response): Promise<{ message?: string; success?: boolean; order?: { id?: string; orderNumber: string; total: string | number }; razorpayPaymentId?: string; razorpayOrderId?: string; keyId?: string; orderSummary?: OrderSummary }> {
+async function readJson(res: Response): Promise<{ message?: string; success?: boolean; refunded?: boolean; order?: { id?: string; orderNumber: string; total: string | number }; razorpayPaymentId?: string; razorpayOrderId?: string; keyId?: string; orderSummary?: OrderSummary }> {
   try { return await res.json(); } catch { return {} as never; }
 }
 const serverDown = (status: number) =>
@@ -291,6 +291,18 @@ function CheckoutInner() {
       });
 
       const data = await readJson(res);
+      if (res.status === 409 && data.refunded) {
+        // Paid, but an item sold out meanwhile: the server refunded the full amount. Nothing to retry.
+        pendingPaymentRef.current = null;
+        setOrderSummary(null);
+        setRazorpayOrderId("");
+        setStep("address");
+        setApiError(
+          `${data.message || "An item in your cart sold out, so your payment was refunded in full."} ` +
+          `Reference: ${data.order?.orderNumber ?? response.razorpay_payment_id}. Please review your cart and try again.`
+        );
+        return;
+      }
       if (!res.ok) throw new Error(data.message || serverDown(res.status));
       // Only show success once the server confirms a saved order with an id
       if (!data.success || !data.order?.id || !data.order?.orderNumber) {

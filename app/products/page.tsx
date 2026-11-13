@@ -120,7 +120,7 @@ function ProductsPageContent() {
   });
 
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
-  const itemsPerPage = 25;
+  const itemsPerPage = 24;
 
   // Live categories from backend
   const [apiCategories, setApiCategories] = useState<ApiCategory[]>([]);
@@ -398,7 +398,7 @@ function ProductsPageContent() {
         </div>
       </section>
 
-      <div ref={listRef} className="mx-auto mt-6 max-w-7xl px-4 sm:mt-8 sm:px-6 lg:mt-10 lg:px-8">
+      <div ref={listRef} className="mt-6 w-full px-4 sm:mt-8 sm:px-6 lg:mt-10 lg:px-8">
         <div className="flex flex-col lg:flex-row gap-8">
 
           {/* ── LEFT COLUMN: SIDEBAR FILTERS ── */}
@@ -744,8 +744,8 @@ function ProductsPageContent() {
 
             {/* PRODUCT GRID */}
             {prodsLoading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-                {Array.from({ length: 6 }).map((_, i) => (
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                {Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-200/60 dark:border-zinc-800 animate-pulse">
                     <div className="w-full bg-zinc-200 dark:bg-zinc-800" style={{ aspectRatio: "4/3" }} />
                     <div className="p-4 space-y-3">
@@ -763,7 +763,7 @@ function ProductsPageContent() {
               </div>
             ) : filteredProducts.length > 0 ? (
               <>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 mb-10">
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 mb-10">
                   {filteredProducts.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage).map((product) => {
                     const isAdding = addingToCartId === product.id;
                     const hasHoverImg = !!product.image2;
@@ -848,8 +848,8 @@ function ProductsPageContent() {
                         </div>
 
                         {/* ── CONTENT ── */}
-                        <div className="pt-4 flex-1 flex flex-col">
-                          
+                        <div className="@container pt-4 flex-1 flex flex-col">
+
                           <div className="flex justify-between items-center gap-2 mb-1">
                             <span className="text-[12px] font-medium text-zinc-400 dark:text-zinc-500 truncate">
                               {product.categoryLabel}
@@ -909,7 +909,7 @@ function ProductsPageContent() {
                                 </span>
                               </div>
                             ) : (
-                              <div className="mt-auto pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="mt-auto pt-3 grid grid-cols-1 @[14rem]:grid-cols-2 gap-2">
                                 <button
                                   onClick={() => handleAddToCart(product)}
                                   disabled={isAdding}

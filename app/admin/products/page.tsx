@@ -132,6 +132,7 @@ export default function ProductsPage() {
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [modal, setModal] = useState<"add" | "edit" | null>(null);
@@ -377,13 +378,44 @@ export default function ProductsPage() {
   const visibleProducts = products;
   const changeStatusFilter = (filter: "all" | "active" | "inactive") => { setStatusFilter(filter); setPage(1); };
   const missingImages = products.filter((p) => !p.images?.length).length;
-  const exportProducts = () => { const rows=[["Product","SKU","Category","Price","Stock","Status"],...visibleProducts.map((p)=>[p.name,p.sku||"",p.category?.name||"",p.price,String(p.stock),p.isActive?"Active":"Inactive"])]; const csv=rows.map((row)=>row.map((cell)=>`"${cell.replaceAll('"','""')}"`).join(",")).join("\n"); const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); const link=document.createElement("a"); link.href=url; link.download="products.csv"; link.click(); URL.revokeObjectURL(url); };
+  // Export every product matching the current tab/search — not just the page on screen.
+  // The API returns at most 200 per request, so fetch page after page until all are loaded.
+  const exportProducts = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const status = statusFilter === "all" ? "" : `&isActive=${statusFilter === "active"}`;
+      const all: Product[] = [];
+      for (let p = 1; ; p++) {
+        const data = await adminApi.get<{ products: Product[]; pages: number }>(
+          `/admin/products?page=${p}&limit=200&search=${encodeURIComponent(search)}${status}`
+        );
+        all.push(...data.products);
+        if (p >= data.pages || data.products.length === 0) break;
+      }
+      // Excel runs cells starting with = + - @ as formulas, so prefix them with '
+      const cell = (v: unknown) => { const s = String(v ?? ""); const safe = /^[=+\-@]/.test(s) ? `'${s}` : s; return `"${safe.replaceAll('"', '""')}"`; };
+      const rows = [["Product", "SKU", "Category", "Price", "Sale price", "Stock", "Status"], ...all.map((p) => [p.name, p.sku || "", p.category?.name || "", p.price, p.salePrice ?? "", p.stock, p.isActive ? "Active" : "Inactive"])];
+      // BOM so Excel opens ₹ and Tamil/Hindi product names correctly
+      const csv = "﻿" + rows.map((row) => row.map(cell).join(",")).join("\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `products-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Could not export products");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f7f9f8]">
       <AdminHeader title="Products" />
       <main className="flex-1 overflow-y-auto"><div className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Product management</h2><p className="mt-1 text-sm text-slate-500">Manage your catalog, pricing and availability.</p></div><div className="flex gap-2"><button onClick={exportProducts} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold"><Download size={17}/> Export</button><button onClick={openAdd} className="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white"><Plus size={18}/> Add product</button></div></div>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Product management</h2><p className="mt-1 text-sm text-slate-500">Manage your catalog, pricing and availability.</p></div><div className="flex gap-2"><button onClick={exportProducts} disabled={exporting} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold disabled:opacity-60"><Download size={17}/> {exporting ? "Exporting…" : "Export"}</button><button onClick={openAdd} className="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white"><Plus size={18}/> Add product</button></div></div>
         <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"><ProductSummary icon={Box} tone="emerald" label="Total products" value={counts.all}/><ProductSummary icon={CheckCircle2} tone="emerald" label="Active products" value={counts.active}/><ProductSummary icon={AlertTriangle} tone="amber" label="Low stock" value={counts.lowStock}/><ProductSummary icon={CircleX} tone="rose" label="Out of stock" value={counts.outOfStock}/></section>
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 px-5 pt-4 pb-3">

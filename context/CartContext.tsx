@@ -22,6 +22,7 @@ export interface CartItem {
 
 interface CartContextType {
   items: CartItem[];
+  /** Number of different products (cart lines), not the total quantity */
   count: number;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   // Add the item and go straight to checkout (guests log in first)
@@ -129,7 +130,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), []);
 
-  const count = items.reduce((acc, i) => acc + i.quantity, 0);
+  // Number of different products in the cart (badge in the header) — changing a quantity doesn't change it.
+  // Each size/option of a product is its own cart line, so it counts as a separate product.
+  const count = items.length;
 
   return (
     <CartContext.Provider value={{ items, count, addItem, buyNow, ready, removeItem, updateQuantity, clearCart }}>
