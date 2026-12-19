@@ -9,7 +9,7 @@ import { adminApi } from "@/lib/adminApi";
 import { ArrowRight, Ban, CheckCircle2, CircleX, Clock3, Copy, Download, Eye, FileText, RefreshCw, Truck, X } from "lucide-react";
 
 interface Order { id:string; orderNumber:string; status:string; paymentStatus:string; paymentMethod:string|null; subtotal:string; discount:string; deliveryFee:string; total:string; createdAt:string; user:{id:string;name:string;email:string}; items:Array<{id:string;quantity:number;price:string;product:{name:string}}> }
-interface OrderDetail extends Order { notes:string|null; shippingAddress:Record<string,string>; coupon?:{code:string}|null }
+interface OrderDetail extends Order { notes:string|null; shippingAddress:Record<string,string>; coupon?:{code:string}|null; courierName?:string|null; trackingNumber?:string|null }
 const ORDER_STATUSES=["PENDING","CONFIRMED","PROCESSING","SHIPPED","DELIVERED","CANCELLED","REFUNDED"];
 const PAYMENT_STATUSES=["PENDING","PAID","FAILED","REFUNDED"];
 const STATUS_COLORS:Record<string,string>={PENDING:"bg-amber-100 text-amber-700",CONFIRMED:"bg-sky-100 text-sky-700",PROCESSING:"bg-blue-100 text-blue-700",SHIPPED:"bg-indigo-100 text-indigo-700",DELIVERED:"bg-emerald-100 text-emerald-700",CANCELLED:"bg-rose-100 text-rose-700",REFUNDED:"bg-violet-100 text-violet-700"};
@@ -77,6 +77,7 @@ export default function OrdersPage(){
   <p className={isPaidOnline(detail)?"-mt-3 text-xs text-amber-700":"-mt-3 text-xs text-slate-500"}>Payment method: <b className="text-slate-700">{label(detail.paymentMethod)}</b></p>
   <Info title="Customer"><p className="font-semibold">{detail.user.name}</p><p className="text-slate-500">{detail.user.email}</p></Info>
   <Info title="Shipping address"><ShippingAddress address={detail.shippingAddress}/></Info>
+  {(detail.courierName||detail.trackingNumber)&&<Info title="Parcel"><p className="rounded-xl bg-slate-50 p-4">{[detail.courierName,detail.trackingNumber].filter(Boolean).join(" · ")}</p></Info>}
   <Info title="Items"><div className="divide-y rounded-xl border border-slate-200">{detail.items.map(item=><div key={item.id} className="flex justify-between p-4"><div><p className="font-semibold">{item.product.name}</p><p className="text-xs text-slate-500">× {item.quantity} @ {money(item.price)}</p></div><b className="tabular-nums">{money(Number(item.price)*item.quantity)}</b></div>)}</div></Info>
   <div className="space-y-2 rounded-xl bg-slate-50 p-4 tabular-nums"><div className="flex justify-between"><span>Subtotal</span><span>{money(detail.subtotal)}</span></div>{Number(detail.discount)>0&&<div className="flex justify-between text-emerald-700"><span>Discount {detail.coupon?`(${detail.coupon.code})`:""}</span><span>−{money(detail.discount)}</span></div>}<div className="flex justify-between"><span>Delivery</span><span>{money(detail.deliveryFee)}</span></div><div className="flex justify-between border-t pt-2 text-base font-extrabold"><span>Total</span><span>{money(detail.total)}</span></div></div>
   {detail.notes&&<Info title="Notes"><p className="rounded-xl bg-slate-50 p-4">{detail.notes}</p></Info>}

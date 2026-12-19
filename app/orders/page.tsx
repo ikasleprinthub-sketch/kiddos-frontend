@@ -41,6 +41,8 @@ interface Order {
 
 interface OrderDetail extends Order {
   notes: string | null;
+  courierName?: string | null;
+  trackingNumber?: string | null;
   shippingAddress: Record<string, string>;
   coupon: { code: string } | null;
 }
@@ -361,6 +363,17 @@ export default function MyOrdersPage() {
                   {detail.paymentStatus === "PAID" ? "Payment Received" : detail.paymentStatus === "REFUNDED" ? "Payment Refunded" : `Payment ${detail.paymentStatus}`}
                 </span>
               </div>
+
+              {/* Parcel tracking */}
+              {(detail.courierName || detail.trackingNumber) && (
+                <div className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/30 px-4 py-3">
+                  <Truck className="w-4 h-4 mt-0.5 text-indigo-600 dark:text-indigo-400" />
+                  <div className="text-indigo-800 dark:text-indigo-300">
+                    {detail.courierName && <p className="font-medium">Sent with {detail.courierName}</p>}
+                    {detail.trackingNumber && <p className="text-xs mt-0.5">Tracking number: <span className="font-mono select-all">{detail.trackingNumber}</span></p>}
+                  </div>
+                </div>
+              )}
 
               {/* Items */}
               <div>
