@@ -34,3 +34,8 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+### Website assistant
+
+The assistant runs in the backend project. Configure `NVIDIA_API_KEY` and `NVIDIA_MODEL` in the backend environment and restart the backend. The frontend proxies `/api/store-assistant` to the backend. The assistant uses live product listings, signed-in customer order summaries, and a snapshot of public website content maintained in the backend route. Refresh that snapshot when frontend pages change. Update that information when website policies or contact details change. The assistant cannot modify orders.

@@ -56,11 +56,11 @@ export default function Footer() {
   return (
     <footer className="bg-[#1e4620] text-white">
       {/* Main footer content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5 md:gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-7">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 md:gap-x-8 md:gap-y-5">
 
           {/* Column 1 — Brand */}
-          <div className="col-span-2 md:col-span-1 flex flex-row md:flex-col items-center md:items-start justify-between md:justify-start gap-3 md:gap-4">
+          <div className="col-span-2 md:col-span-1 flex flex-row md:flex-col items-center md:items-start justify-between md:justify-start gap-3">
             <div className="flex items-center gap-3">
               <Image
                 src="/logo.webp"
@@ -121,8 +121,8 @@ export default function Footer() {
 
           {/* Column 2 — Quick Links */}
           <div className="md:ml-10">
-            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-5">Quick Link</h3>
-            <ul className="flex flex-col gap-1.5 md:gap-3">
+            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-3">Quick Link</h3>
+            <ul className="flex flex-col gap-1 md:gap-1.5">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -138,8 +138,8 @@ export default function Footer() {
 
           {/* Column 3 — Categories */}
           <div>
-            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-5">Categories</h3>
-            <ul className="flex flex-col gap-1.5 md:gap-3">
+            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-3">Categories</h3>
+            <ul className="flex flex-col gap-1 md:gap-1.5">
               {categories.map((cat) => (
                 <li key={cat.href}>
                   <Link
@@ -155,8 +155,8 @@ export default function Footer() {
 
           {/* Column 4 — Store Information */}
           <div className="col-span-2 md:col-span-1">
-            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-5">Store Information</h3>
-            <ul className="flex flex-col gap-2 md:gap-4">
+            <h3 className="font-semibold text-sm md:text-base mb-2 md:mb-3">Store Information</h3>
+            <ul className="flex flex-col gap-2 md:gap-2.5">
               <li className="flex items-start gap-3">
                 <svg className="w-4 h-4 mt-0.5 shrink-0 fill-none stroke-white stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -195,18 +195,18 @@ export default function Footer() {
       {/* Bottom bar: copyright + policy links + payment logo on one line (stacks on small screens).
           pb accounts for iOS home indicator safe area */}
       <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-2.5 md:pt-4 md:pb-4 flex flex-col lg:flex-row items-center justify-between gap-2 lg:gap-6"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-2.5 md:pt-3 flex flex-col lg:flex-row items-center justify-between gap-2 lg:gap-6"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <p className="text-white/70 text-[11px] md:text-xs text-center lg:text-left">
           Copyright © {new Date().getFullYear()} Kiddos Foods | Crafted And Maintained By{" "}
           <a
-            href="https://ikasleinnovations.com/"
+            href="https://www.ikasletechnologies.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#f97316] hover:underline"
           >
-            Ikasle Business Group
+            Ikasle Technologies
           </a>
         </p>
 

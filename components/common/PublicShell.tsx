@@ -9,6 +9,7 @@ import Footer from "./Footer";
 import FloatingWhatsApp from "@/components/common/FloatingWhatsApp";
 import FloatingCatalogue from "@/components/common/FloatingCatalogue";
 import ChutneyBookBadge from "@/components/ChutneyBookBadge";
+import StoreChatbot from "@/components/common/StoreChatbot";
 
 export type MaintenanceSettings = { enabled: boolean; message: string; storeName: string };
 export const DEFAULT_MAINTENANCE_MESSAGE = "We are improving your shopping experience. Please check back soon.";
@@ -72,5 +73,5 @@ export default function PublicShell({ children, initialMaintenance }: { children
 
   if (pathname === "/login") return <main className="flex flex-1 flex-col">{children}</main>;
 
-  return <><Header /><main className="flex flex-1 flex-col">{children}</main>{!isProductDetailPath && <Footer />}<FloatingWhatsApp /><FloatingCatalogue /><ChutneyBookBadge /></>;
+  return <><Header /><main className="flex flex-1 flex-col">{children}</main>{!isProductDetailPath && <Footer />}<FloatingWhatsApp /><FloatingCatalogue /><ChutneyBookBadge /><StoreChatbot key={user?.id ?? "guest"} /></>;
 }
